@@ -107,6 +107,7 @@ import type { Source } from '@/arkham/types/Source'
 import { TarotCard, tarotCardDecoder, tarotCardImage } from '@/arkham/types/TarotCard'
 import Campaign from '@/arkham/components/Campaign.vue'
 import CampaignLog from '@/arkham/components/CampaignLog.vue'
+import MyDeck from '@/arkham/components/MyDeck.vue'
 import CampaignSettings from '@/arkham/components/CampaignSettings.vue'
 import CardOverlay from '@/arkham/components/CardOverlay.vue'
 import CardView from '@/arkham/components/Card.vue'
@@ -466,6 +467,7 @@ const playerId = ref<string | null>(null)
 const ready = ref(false)
 const resultQueue = ref<any>([])
 const showLog = ref(false)
+const showMyDeck = ref(false)
 const showExportLog = ref(false)
 /* Spectators on this game right now, as the server last said. Zero until the
  * first push, which our own join brings. */
@@ -908,6 +910,12 @@ addEntry({
 
 // Computed
 const cards = computed(() => store.cards)
+// A seat has a deck to look at; someone watching does not.
+const hasOwnDeck = computed(
+  () =>
+    !props.spectate &&
+    Object.values(game.value?.investigators ?? {}).some((i) => i.playerId === playerId.value),
+)
 const choicesByPlayer = computed(() => {
   const currentGame = game.value
   if (!currentGame) return new Map<string, readonly Message.Message[]>()
@@ -3183,6 +3191,12 @@ onUnmounted(() => {
           {{ $t('gameBar.campaign') }}
         </button>
       </div>
+      <div v-if="hasOwnDeck" class="game-bar-item" :class="{ active: showMyDeck }">
+        <button :aria-pressed="showMyDeck" @click="showMyDeck = !showMyDeck">
+          <RectangleStackIcon aria-hidden="true" />
+          {{ $t('gameBar.myDeck') }}
+        </button>
+      </div>
       <div>
         <Menu>
           <EyeIcon aria-hidden="true" />
@@ -3403,6 +3417,10 @@ onUnmounted(() => {
           v-model:showOtherPlayersHands="showOtherPlayersHands"
           :closeSettings="() => (showSettings = false)"
         />
+      </Draggable>
+      <Draggable v-if="showMyDeck && hasOwnDeck && playerId" width="min(640px, 92vw)">
+        <template #handle>{{ $t('gameBar.myDeck') }}</template>
+        <MyDeck :game="game" :playerId="playerId" :solo="solo" @close="showMyDeck = false" />
       </Draggable>
       <CampaignLog
         v-if="showLog && game !== null"

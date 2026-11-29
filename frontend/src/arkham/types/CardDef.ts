@@ -54,6 +54,10 @@ export type CardDef = {
   errata: string | null;
   encounterSet?: any;
   customizations?: CustomizationDef[];
+  exceptional?: boolean;
+  keywords?: { tag: string }[];
+  /* Codes of other printings of this card. */
+  alternateCardCodes?: string[];
   options?: CardOption[];
   /* Behavioural markers from the card def's `cdTags`, e.g. "no-gameplay-effect". */
   tags?: string[];
@@ -117,6 +121,11 @@ export const cardDefDecoder = JsonDecoder.object<CardDef>(
     uses: v2Optional(JsonDecoder.object({ type: JsonDecoder.string() }, 'Uses')),
     customizations: withDefault<CustomizationDef[]>([], JsonDecoder.array(JsonDecoder.tuple([JsonDecoder.string(), JsonDecoder.number()], 'CustomizationDef'), 'CustomizationDef[]')),
     options: withDefault<CardOption[]>([], JsonDecoder.array<CardOption>(cardOptionDecoder, 'CardOption[]')),
+    // Only the XP estimate and card lookup read these, so a surprise in them must
+    // not stop the card pool from loading.
+    exceptional: JsonDecoder.fallback(false, JsonDecoder.boolean()),
+    keywords: JsonDecoder.fallback<{ tag: string }[]>([], JsonDecoder.array(JsonDecoder.object<{ tag: string }>({ tag: JsonDecoder.string() }, 'Keyword'), 'Keyword[]')),
+    alternateCardCodes: JsonDecoder.fallback<string[]>([], JsonDecoder.array<string>(JsonDecoder.string(), 'string[]')),
     tags: withDefault<string[]>([], JsonDecoder.array<string>(JsonDecoder.string(), 'string[]')),
   },
   'CardDef',

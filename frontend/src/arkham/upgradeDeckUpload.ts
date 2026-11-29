@@ -58,7 +58,7 @@ function normalizeUploadedDecklist(data: unknown): ArkhamDbDecklist | null {
 /* The investigator the deck is actually for: a parallel/alternate front lives in meta, which
  * ArkhamDB stores as a json STRING and arkham.build as an object. Matches NewDeck.vue and the
  * server's decklistInvestigatorId. */
-function uploadedInvestigatorCode(deck: ArkhamDbDecklist): string {
+export function uploadedInvestigatorCode(deck: ArkhamDbDecklist): string {
   const meta = (() => {
     if (deck.meta == null) return null
     if (typeof deck.meta !== 'string') return deck.meta as Record<string, unknown>

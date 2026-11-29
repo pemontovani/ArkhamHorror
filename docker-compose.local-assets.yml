@@ -21,10 +21,12 @@
 #   ./scripts/fetch-assets.sh en+es      # frontend/public/img  (+ frontend-3ed)
 #
 # The base file already mounts ./frontend/public/img and ./frontend-3ed/public/img
-# into the container, so no volumes need repeating here.
+# into the container. The one volume added here puts the third edition art on
+# :3000 too: ASSET_HOST below applies to both frontends, so the third edition one
+# (on :3001) asks :3000 for its images.
 #
 # This override also runs a locally built image (Dockerfile.frontend), which adds
-# this checkout's frontend to the saved base image. A different image name keeps
+# this checkout's frontends to the saved base image. A different image name keeps
 # `docker compose pull` on the base file from replacing it.
 services:
   web:
@@ -33,3 +35,5 @@ services:
       dockerfile: Dockerfile.frontend
     environment:
       - ASSET_HOST=http://localhost:3000
+    volumes:
+      - ./frontend-3ed/public/img/ah3e:/opt/arkham/src/frontend/dist/img/ah3e:ro

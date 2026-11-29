@@ -1,0 +1,20 @@
+{
+  "investigator": "Investigador",
+  "cardCount": "{count} de {total} cartas",
+  "type": "Tipo",
+  "cost": "Coste",
+  "all": "Todos",
+  "noCost": "Sin coste / X",
+  "types": {
+    "asset": "Apoyos",
+    "event": "Eventos",
+    "skill": "Habilidades",
+    "enemy": "Enemigos",
+    "treachery": "Traiciones",
+    "other": "Otras"
+  },
+  "weakness": "Debilidad",
+  "earned": "Campaña",
+  "empty": "Todavía no hay ningún mazo que mostrar.",
+  "noMatches": "Ninguna carta cumple esos filtros."
+}

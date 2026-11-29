@@ -1,0 +1,20 @@
+{
+  "investigator": "Investigator",
+  "cardCount": "{count} of {total} cards",
+  "type": "Type",
+  "cost": "Cost",
+  "all": "All",
+  "noCost": "None / X",
+  "types": {
+    "asset": "Assets",
+    "event": "Events",
+    "skill": "Skills",
+    "enemy": "Enemies",
+    "treachery": "Treacheries",
+    "other": "Other"
+  },
+  "weakness": "Weakness",
+  "earned": "Campaign",
+  "empty": "There is no deck to show yet.",
+  "noMatches": "No cards match these filters."
+}

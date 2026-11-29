@@ -7,8 +7,10 @@ import investigator from '@/locales/en/gameBoard/investigator.json'
 import scenario from '@/locales/en/gameBoard/scenario.json'
 import card from '@/locales/en/gameBoard/card.json'
 import upgrade from '@/locales/en/gameBoard/upgrade.json'
+import upgradePreview from '@/locales/en/gameBoard/upgrade_preview.json'
+import myDeck from '@/locales/en/gameBoard/my_deck.json'
 import create from '@/locales/en/gameBoard/create.json'
 import ultimatumsAndBoons from '@/locales/en/gameBoard/ultimatumsAndBoons.json'
 import achievements from '@/locales/en/gameBoard/achievements.json'
 
-export default {...base, phase, skillTest, gameBar, historyPanel, investigator, scenario, card, upgrade, create, ultimatumsAndBoons, achievements}
+export default {...base, phase, skillTest, gameBar, historyPanel, investigator, scenario, card, upgrade, upgradePreview, myDeck, create, ultimatumsAndBoons, achievements}

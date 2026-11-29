@@ -107,6 +107,8 @@ export type Scenario = {
   meta: Record<string, unknown>;
   log: Remembered[];
   storyCards: { [key: string]: Card[] };
+  /* The decks of a standalone scenario; a campaign keeps its own. */
+  playerDecks?: { [key: string]: CardContents[] };
   campaignStep: CampaignStep | null;
 }
 
@@ -299,6 +301,7 @@ export const scenarioDecoder = JsonDecoder.object<DecodedScenario>({
       }, {})
     }),
   storyCards: JsonDecoder.record(JsonDecoder.array(cardDecoder, 'CardDef[]'), 'CardDef[]'),
+  playerDecks: JsonDecoder.fallback({}, JsonDecoder.record(JsonDecoder.array<CardContents>(cardContentsDecoder, 'PlayerCardContents[]'), 'PlayerDecks')),
   campaignStep: JsonDecoder.nullable(campaignStepDecoder),
 }, 'Scenario').map<Scenario>(({search, ...rest}) => ({...rest, foundCards: search}));
 

@@ -1,8 +1,13 @@
 <script lang="ts" setup>
 import { displayTabooList } from '@/arkham/taboo';
 import { portraitImage } from '@/arkham/cardImages'
-import { ref, computed, inject } from 'vue';
-import { fetchGame, upgradeDeck } from '@/arkham/api';
+import { ref, computed, inject, onMounted, shallowRef, watch } from 'vue';
+import { fetchDecks, fetchGame, upgradeDeck } from '@/arkham/api';
+import UpgradePreview from '@/arkham/components/UpgradePreview.vue';
+import { useCardLookup } from '@/arkham/composables/useCardLookup';
+import { diffDeckUpgrade, isSameInvestigator, xpModifierCards, type DeckUpgradeDiff } from '@/arkham/deckUpgrade';
+import { applyOverlayToSlots } from '@/arkham/deckOverlay';
+import { loadLibrary } from '@/arkham/customCardLibrary';
 import { useStepPoller } from '@/arkham/composables/useStepPoller';
 import { localizeArkhamDBBaseUrl, processArkhamBuildDeck } from '@/arkham/helpers';
 import { ArkhamDbDecklist } from '@/arkham/types/Deck';
@@ -13,7 +18,7 @@ import Prompt from '@/components/Prompt.vue';
 import XpBreakdown from '@/arkham/components/XpBreakdown.vue';
 import type { XpBreakdownStep } from '@/arkham/types/Xp';
 import Question from '@/arkham/components/Question.vue';
-import { isUsableDecklist, loadUpgradeDeckFromJsonText } from '@/arkham/upgradeDeckUpload';
+import { isUsableDecklist, loadUpgradeDeckFromJsonText, uploadedInvestigatorCode } from '@/arkham/upgradeDeckUpload';
 import { deckRestrictionError, normalizeCardCode } from '@/arkham/deckRestrictions';
 import { useI18n } from 'vue-i18n';
 
@@ -355,113 +360,115 @@ function loadDeckFromFile(e: Event) {
   ;(e.target as HTMLInputElement).value = ''
 }
 
-/* The cards this decklist would ADD to the campaign deck -- the same notion of an upgrade the
- * engine uses (UpgradeDeck's deckDiff). Empty means the pull changed nothing. */
+const cards = useCardLookup()
+onMounted(() => cards.load(props.game.id))
+
+type PendingUpgrade = {
+  investigatorId: string
+  url: string | null
+  list: ArkhamDbDecklist
+  diff: DeckUpgradeDiff
+  replacement: boolean
+  modifiers: string[]
+}
+
+// Every way of bringing in a deck stops here: nothing is sent until the player
+// has seen what it changes. That also covers pulling too early -- arkham.build and
+// ArkhamDB create the upgraded version BEFORE any XP is spent, and applying it
+// closes the upgrade window for good (#5257).
+const pending = shallowRef<PendingUpgrade | null>(null)
+const preparing = ref(false)
+// A review belongs to one seat; in multihanded solo it must not follow to another.
+watch(() => props.playerId, () => { pending.value = null })
+
+/* An overlay saved on the player's deck is laid over whatever list is sent (see
+ * putApiV1ArkhamGameDecksR), so the preview has to apply it too. */
+async function asPlayed(list: ArkhamDbDecklist): Promise<ArkhamDbDecklist> {
+  const url = investigator.value?.deckUrl
+  if (!url) return list
+
+  try {
+    const rows = (await fetchDecks()).filter((d) => d.url === url)
+    const own = normalizeCardCode(originalInvestigatorId.value ?? '')
+    const row = rows.find((d) => normalizeCardCode((d.playList ?? d.list).investigator_code) === own) ?? rows[0]
+    if (!row?.overlay) return list
+    if (row.overlay.investigator) await loadLibrary()
+    return { ...list, slots: applyOverlayToSlots(list.slots, row.overlay) }
+  } catch (e) {
+    console.error('Could not check the saved deck for custom cards', e)
+    return list
+  }
+}
+
 function campaignDeck() {
   const iid = originalInvestigatorId.value
   return (iid ? props.game.campaign?.decks[iid] : undefined) ?? []
 }
 
-function addedCardCodes(list: ArkhamDbDecklist | null): string[] {
-  if (!list?.slots) return []
+async function upgrade() {
+  if (error.value || preparing.value) return
+  const list = deckList.value
+  const iid = originalInvestigatorId.value
+  if (!list || !iid) return
+  const url = deckUrl.value
 
-  const owned = new Map<string, number>()
-  for (const card of campaignDeck()) {
-    const code = normalizeCardCode(card.cardCode)
-    owned.set(code, (owned.get(code) ?? 0) + 1)
-  }
-
-  return Object.entries(list.slots).flatMap(([rawCode, count]) => {
-    const code = normalizeCardCode(rawCode)
-    // The random basic weakness placeholder is stripped by UpgradeDeck, never "added".
-    if (code === '01000') return []
-    return count > (owned.get(code) ?? 0) ? [code] : []
-  })
-}
-
-function customizationCheckmarks(value: string): Map<number, number> {
-  const result = new Map<number, number>()
-  for (const entry of value.split(',')) {
-    const [rawIndex, rawCount] = entry.split('|')
-    const index = Number(rawIndex)
-    const count = Number(rawCount)
-    if (Number.isInteger(index) && Number.isInteger(count) && count > 0) result.set(index, count)
-  }
-  return result
-}
-
-function hasCustomizationXpChanges(list: ArkhamDbDecklist): boolean {
-  let meta: Record<string, unknown>
+  preparing.value = true
   try {
-    meta = typeof list.meta === 'string' ? JSON.parse(list.meta) : (list.meta ?? {})
-  } catch {
-    return false
-  }
+    await cards.load(props.game.id)
+    const played = await asPlayed(list)
+    const front = uploadedInvestigatorCode(played)
+    const replacement = killedInvestigators.value.includes(iid)
+      || !isSameInvestigator(iid, front, cards.find(front))
+    // A replacement starts from nothing, so there is nothing to compare against.
+    const current = replacement ? [] : campaignDeck()
+    if (iid !== originalInvestigatorId.value) return
 
-  const current = new Map<string, Map<number, number>>()
-  for (const card of campaignDeck()) {
-    if (!card.customizations) continue
-    current.set(normalizeCardCode(card.cardCode), new Map(
-      card.customizations
-        .filter(([, [count]]) => count > 0)
-        .map(([index, [count]]) => [index, count]),
-    ))
-  }
-
-  const incoming = new Map<string, Map<number, number>>()
-  for (const [key, value] of Object.entries(meta)) {
-    if (!key.startsWith('cus_') || typeof value !== 'string') continue
-    incoming.set(normalizeCardCode(key.slice(4)), customizationCheckmarks(value))
-  }
-
-  const codes = new Set([...current.keys(), ...incoming.keys()])
-  return [...codes].some((code) => {
-    const before = current.get(code) ?? new Map<number, number>()
-    const after = incoming.get(code) ?? new Map<number, number>()
-    const indexes = new Set([...before.keys(), ...after.keys()])
-    return [...indexes].some((index) => before.get(index) !== after.get(index))
-  })
-}
-
-/* arkham.build (and ArkhamDB) create the upgraded version the moment you click Upgrade,
- * BEFORE any XP is spent, so pulling too early applies a deck with no changes and closes the
- * upgrade window for good -- the whole of #5257. Confirm instead of silently consuming it.
- * Only when XP is actually unspent and neither cards nor customization XP changed. */
-const pendingNoChangeUpgrade = ref(false)
-
-const unspentXp = computed(() => xp.value ?? 0)
-
-function wouldChangeNothing(): boolean {
-  if (!deckList.value) return false
-  return unspentXp.value > 0
-    && addedCardCodes(deckList.value).length === 0
-    && !hasCustomizationXpChanges(deckList.value)
-}
-
-async function upgrade(force = false) {
-  if(error.value) return
-  if (!force && wouldChangeNothing()) {
+    pending.value = {
+      investigatorId: iid,
+      url,
+      list,
+      replacement,
+      diff: diffDeckUpgrade(current, played, cards.info),
+      modifiers: xpModifierCards(current, played, cards.info),
+    }
+  } catch (e) {
+    console.error(e)
+    submitError.value = t('upgrade.upgradeFailed')
+  } finally {
+    preparing.value = false
     fetching.value = false
-    pendingNoChangeUpgrade.value = true
-    return
   }
-  if ((deckUrl.value || deckList.value) && originalInvestigatorId.value) {
-   submitError.value = null
-   fetching.value = true
-   upgradeDeck(props.game.id, originalInvestigatorId.value, deckUrl.value ?? undefined, deckList.value).then(() => {
-      if(!solo) {
-        waitForOtherPlayers()
-      }
-    }).catch((e) => {
-      // A rejected upgrade left the game untouched, so keep the form usable and say why.
-      submitError.value = submitErrorMessage(e, t('upgrade.upgradeFailed'))
-    }).finally(() => {
-      fetching.value = false;
-    });
-    deckUrl.value = null;
-    deck.value = null;
-    deckList.value = null;
-  }
+}
+
+// Backing out leaves a clean form, still pointed at the seat's own investigator.
+function cancelUpgrade() {
+  pending.value = null
+  model.value = null
+  deck.value = null
+  deckUrl.value = null
+  deckList.value = null
+  deckInvestigator.value = null
+}
+
+function confirmUpgrade() {
+  const chosen = pending.value
+  if (!chosen) return
+  pending.value = null
+  submitError.value = null
+  fetching.value = true
+  upgradeDeck(props.game.id, chosen.investigatorId, chosen.url ?? undefined, chosen.list).then(() => {
+    if (!solo) {
+      waitForOtherPlayers()
+    }
+  }).catch((e) => {
+    // A rejected upgrade left the game untouched, so keep the form usable and say why.
+    submitError.value = submitErrorMessage(e, t('upgrade.upgradeFailed'))
+  }).finally(() => {
+    fetching.value = false
+  })
+  deckUrl.value = null
+  deck.value = null
+  deckList.value = null
 }
 
 async function skip() {
@@ -607,11 +614,15 @@ const tabooList = function (investigator: Investigator) {
     :no="() => skipping = false"
   />
 
-  <Prompt
-    v-if="pendingNoChangeUpgrade"
-    v-bind:prompt="$t('upgrade.noChangesPrompt', { xp: unspentXp })"
-    :yes="() => { pendingNoChangeUpgrade = false; upgrade(true) }"
-    :no="() => { pendingNoChangeUpgrade = false }"
+  <UpgradePreview
+    v-if="pending"
+    :diff="pending.diff"
+    :replacement="pending.replacement"
+    :availableXp="xp ?? 0"
+    :modifiers="pending.modifiers"
+    :taboo="!!investigator?.taboo"
+    @confirm="confirmUpgrade"
+    @cancel="cancelUpgrade"
   />
 </template>
 
