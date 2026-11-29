@@ -6,6 +6,10 @@ import type { AppNotification } from '@/arkham/api';
 import { useLiveGameCount, useMyGames } from '@/arkham/composables/useMyGames';
 import GameRow from '@/arkham/components/GameRow.vue';
 import AnnouncementFeed from '@/arkham/components/AnnouncementFeed.vue';
+import MyReportsPanel from '@/components/MyReportsPanel.vue';
+import CommunityPanel from '@/components/CommunityPanel.vue';
+import { useReportsStore } from '@/stores/reports';
+import { useSiteSettingsStore } from '@/stores/site_settings';
 import KeyArt from '@/components/KeyArt.vue';
 import logo from '@/assets/art/logo.webp';
 
@@ -18,10 +22,21 @@ const liveGameCount = useLiveGameCount()
 const notifications: Ref<AppNotification[]> = ref([])
 fetchNotifications().then((result) => notifications.value = result)
 
-/* Whether the right-hand column exists at all. Announcements are the only thing
- * in it today, so with none left the panel takes the whole width back rather
- * than leaving an empty gutter; a second panel ORs into this. */
-const hasFeed = computed(() => notifications.value.length > 0)
+/* The reports this account follows, for the feed's second panel. Fetched and
+ * polled by the store, which the nav badge reads too. `live` rather than all of
+ * them: a report that is finished and has been read is archived, and the point
+ * of this panel is what still wants looking at. The archive is on /reports. */
+const reports = useReportsStore()
+
+/* The Discord invite is a deployment setting, so whether there is a Community
+ * panel to draw is one too -- see CommunityPanel. */
+const siteSettings = useSiteSettingsStore()
+
+/* Whether the right-hand column exists at all: with nothing to put in it the
+ * main column takes the whole width back rather than leaving an empty gutter. */
+const hasFeed = computed(() =>
+  notifications.value.length > 0 || reports.live.length > 0 || !!siteSettings.discordInviteUrl
+)
 
 /* The server lists games by last activity, so the first one still in play is the
  * one the player was last at. */
@@ -66,7 +81,9 @@ const shortcuts = computed(() => [
       <!-- Ahead of the main column in the document, as the banners were -- a
            reader hears the news first, whichever column it is drawn in. -->
       <aside v-if="hasFeed" class="home-feed" :aria-label="$t('home.feedLabel')">
-        <AnnouncementFeed :notifications="notifications" />
+        <AnnouncementFeed v-if="notifications.length > 0" :notifications="notifications" />
+        <MyReportsPanel v-if="reports.live.length > 0" :reports="reports.live" />
+        <CommunityPanel />
       </aside>
 
       <div class="home-main">

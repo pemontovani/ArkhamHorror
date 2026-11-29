@@ -12,7 +12,8 @@
     "cards": "Cards",
     "myDecks": "Decks",
     "support": "Patreon",
-    "cardBuilder": "Custom Cards"
+    "cardBuilder": "Custom Cards",
+    "reports": "Reports"
   },
   "activeGames": "Active Games",
   "checkCampaignLog": "Check your Campaign Log.",
@@ -1091,6 +1092,11 @@
     "quickAccess": "Quick access",
     "activeCount": "{count} in progress",
     "announcements": "Announcements",
+    "community": {
+      "title": "Community",
+      "body": "Join the Discord to ask rules questions, report problems, and find other investigators to play with.",
+      "join": "Join the Discord"
+    },
     "categories": {
       "important": "Important",
       "feature": "New Feature",
@@ -1174,6 +1180,7 @@
     "title": "Admin",
     "toggleSidebar": "Toggle sidebar",
     "dashboard": "Dashboard",
+    "board": "Board",
     "rooms": "Rooms",
     "archives": "Archives",
     "users": "Users",
@@ -2034,7 +2041,6 @@
     "notConnected": "not connected"
   },
   "adminArchives": {
-    "title": "Archived Games",
     "disabled": "disabled — no bucket configured",
     "schedule": "nightly · {months}mo retention · {batch} games every {pause}s until done",
     "manualOnly": "manual only — the nightly job is off",
@@ -2087,7 +2093,6 @@
     }
   },
   "adminSubmissions": {
-    "title": "Card Set Submissions",
     "filterLabel": "Filter submissions",
     "tab": {
       "pending": "Pending",
@@ -2159,7 +2164,6 @@
     "showing": "{first}\u2013{last} of {total}"
   },
   "adminUsers": {
-    "title": "Users",
     "note": "Find an account by name or email \u2014 granting a feature here is the only way into it",
     "loading": "Loading accounts\u2026",
     "loadFailed": "Could not load the accounts.",
@@ -2191,7 +2195,6 @@
     }
   },
   "adminNotifications": {
-    "title": "Site Notifications",
     "liveWarning": "Writing one publishes it \u2014 there is no draft state",
     "loading": "Loading notifications\u2026",
     "loadFailed": "Could not load the notifications.",
@@ -2240,7 +2243,6 @@
     "restoreFailed": "That game's undo history could not be fetched. Nothing else is affected \u2014 you can keep playing."
   },
   "adminStats": {
-    "title": "Game Stats",
     "loading": "Loading stats…",
     "loadFailed": "Could not load the stats.",
     "refreshFailed": "Could not rebuild the stats.",
@@ -2330,6 +2332,149 @@
     "ofWhichUncertain": "{n} stated as \u201c\u2026?\u201d",
     "resolutionN": "Resolution {n}",
     "nPlayerPlus": "{n}+ players"
+  },
+  "reports": {
+    "title": "Reports",
+    "file": "File a report",
+    "loading": "Loading\u2026",
+    "loadFailed": "That list could not be loaded. Try again in a moment.",
+    "notFound": "There is no report with that number.",
+    "none": "Nothing here. Either everything is fixed, or nothing has been filed yet.",
+    "by": "by {who}",
+    "byGithub": "by {who} on GitHub",
+    "byNobody": "filed on GitHub",
+    "blocking": "Blocks a game",
+    "blockingLong": "The reporter cannot carry on playing",
+    "hiddenFlag": "Hidden",
+    "news": "Something has happened since you last looked",
+    "duplicateOf": "Duplicate of #{number}",
+    "searchPlaceholder": "Search titles and descriptions",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {page} of {pages} \u2014 {total} reports",
+    "reply": "Reply",
+    "replyPlaceholder": "Anything else that would help: what you were doing, what you expected",
+    "replyFailed": "That reply could not be sent.",
+    "send": "Send",
+    "sending": "Sending\u2026",
+    "reopen": "Reopen",
+    "replyAndReopen": "Reply and reopen",
+    "reopening": "Reopening\u2026",
+    "sendWithoutReopening": "Send without reopening",
+    "reopenFailed": "That report could not be reopened.",
+    "confirmDeleteReply": "Take this reply down?",
+    "notify": {
+      "title": "Email updates",
+      "label": "Email me when this changes",
+      "help": "Replies and status changes go to your account's email address. Off until you ask for them.",
+      "failed": "That could not be changed. Try again in a moment."
+    },
+    "image": {
+      "attach": "Add an image",
+      "attached": "An image attached to this report",
+      "hint": "Drop or paste a screenshot anywhere in the box",
+      "uploading": "Uploading\u2026",
+      "failed": "That image could not be uploaded.",
+      "notAnImage": "That file is not an image.",
+      "remove": "Take this image out of the reply"
+    },
+    "kind": {
+      "bug": "Bug",
+      "feature": "Feature request"
+    },
+    "filter": {
+      "everything": "Everything",
+      "open": "Still open",
+      "closed": "Finished",
+      "all": "All"
+    },
+    "sort": {
+      "recent": "Latest activity",
+      "new": "Newest first"
+    },
+    "status": {
+      "new": "Filed",
+      "todo": "To do",
+      "in-progress": "In progress",
+      "blocked": "Blocked",
+      "ready-for-deploy": "Ready to deploy",
+      "pending-deploy": "Deploying",
+      "done": "Done",
+      "declined": "Not planned",
+      "duplicate": "Duplicate"
+    },
+    "game": {
+      "title": "The game it came from",
+      "name": "Game",
+      "step": "Reported at step",
+      "playedOn": "{steps} steps have been played since",
+      "gone": "Game",
+      "goneBody": "This game no longer exists.",
+      "open": "Open the game",
+      "export": "Download the export"
+    },
+    "log": {
+      "title": "Conversation",
+      "moved": "{who} moved this to {column}",
+      "somebody": "Someone",
+      "dev": "Dev",
+      "fromGithub": "GitHub"
+    },
+    "admin": {
+      "title": "Triage",
+      "status": "Status",
+      "kind": "Kind",
+      "duplicate": "Duplicate of",
+      "markDuplicate": "Mark",
+      "hide": "Hide from the list",
+      "unhide": "Put back on the list",
+      "delete": "Delete this report",
+      "confirmDelete": "Delete report #{number} outright? Declining it keeps the answer where the reporter can read it."
+    },
+    "board": {
+      "title": "Board",
+      "bugs": "Bugs",
+      "features": "Features",
+      "cardMenu": "What to do with this report",
+      "scrollLeft": "Earlier columns",
+      "scrollRight": "Later columns",
+      "showClosed": "Show finished columns",
+      "moveTo": "Move to",
+      "emptyColumn": "Nothing here.",
+      "markDeployed": "Deployed",
+      "markDeployedLong": "Move every report in this column to Done",
+      "confirmDeployed": "Mark {n} report done? Whoever filed it hears that it is out. | Mark {n} reports done? Whoever filed them hears that they are out."
+    },
+    "panel": {
+      "title": "Your reports",
+      "all": "All reports \u2192",
+      "more": "Show {count} more",
+      "fewer": "Show fewer",
+      "archive": "Archived ({count})",
+      "archiveTitle": "Archived"
+    },
+    "new": {
+      "title": "File a report",
+      "kind": "What is this?",
+      "bugHint": "Something the site got wrong",
+      "featureHint": "Something you would like it to do",
+      "summary": "In one line",
+      "summaryPlaceholder": "What went wrong, briefly",
+      "whatHappened": "What happened",
+      "whatYouWant": "What you would like",
+      "bugPlaceholder": "What you did, what you expected, and what happened instead.",
+      "featurePlaceholder": "What you would like to be able to do, and why.",
+      "game": "Which game",
+      "noGame": "Not about a particular game",
+      "gameHint": "Attaching the game sends its last 30 steps along, which is usually the difference between a bug that can be fixed and one that cannot.",
+      "similar": "Already reported?",
+    "similarHint": "If one of these is the same thing, say so there instead \u2014 a reply on the report that exists reaches the same people, and keeps the answer in one place.",
+    "similarDismiss": "These are all different",
+    "blocking": "I cannot carry on playing until this is fixed",
+      "submit": "File it",
+      "filing": "Filing\u2026",
+      "failed": "That report could not be filed."
+    }
   },
   "toasts": {
     "dismiss": "Dismiss"

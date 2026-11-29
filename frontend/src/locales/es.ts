@@ -1,7 +1,10 @@
+/* Spanish is a partial translation. vue-i18n's `fallbackLocale: 'en'` resolves
+ * anything missing against English. The campaign scopes (es/nightOfTheZealot
+ * and the rest) are discovered and loaded on demand by locales/campaigns.ts. */
 import base from '@/locales/es/base.json'
 import modifiers from '@/locales/es/modifiers.json'
 import traits from '@/locales/es/traits.json'
-import { homebrewMessages } from '@/locales/homebrew'
+import { homebrewTraits } from '@/locales/homebrew'
 import cardOption from '@/locales/es/cardOption.json'
 import cardSetNames from '@/locales/es/cardSetNames.json'
 import campaignNames from '@/locales/es/campaignNames.json'
@@ -14,20 +17,7 @@ import investigators from '@/locales/es/investigators.json'
 import campaignLog from '@/locales/es/campaignLog.json'
 import xp from '@/locales/es/xp.json'
 import gameBoard from '@/locales/es/gameBoard/gameBoard'
-import nightOfTheZealot from '@/locales/es/nightOfTheZealot'
-import theDunwichLegacy from '@/locales/es/theDunwichLegacy'
-import thePathToCarcosa from '@/locales/es/thePathToCarcosa'
-import theForgottenAge from '@/locales/es/theForgottenAge'
-import theCircleUndone from '@/locales/es/theCircleUndone'
-import theDreamEaters from '@/locales/es/theDreamEaters'
-import theInnsmouthConspiracy from '@/locales/es/theInnsmouthConspiracy'
-import edgeOfTheEarth from '@/locales/es/edgeOfTheEarth'
-import theScarletKeys from '@/locales/es/theScarletKeys'
-import theFeastOfHemlockVale from '@/locales/es/theFeastOfHemlockVale'
-import theDrownedCity from '@/locales/es/theDrownedCity'
-import brethrenOfAsh from '@/locales/es/brethrenOfAsh'
-import childrenOfBlood from '@/locales/es/childrenOfBlood'
-import standalone from '@/locales/es/standalone'
+/* The campaign-log scope, not the standalone scenario of the same name. */
 import theLabyrinthsOfLunacyLog from '@/locales/es/theLabyrinthsOfLunacy.json'
 
 // Anything missing here falls back to English key by key (fallbackLocale in
@@ -49,21 +39,6 @@ export default
   , label: { ...label, cards: cards["label"] }
   , log
   , xp
-  , nightOfTheZealot
-  , theDunwichLegacy
-  , thePathToCarcosa
-  , theForgottenAge
-  , returnToTheForgottenAge: theForgottenAge
-  , theCircleUndone
-  , theDreamEaters
-  , theInnsmouthConspiracy
-  , edgeOfTheEarth
-  , theScarletKeys
-  , theFeastOfHemlockVale
-  , theDrownedCity
-  , brethrenOfAsh
-  , childrenOfBlood
-  , standalone
+  , ...homebrewTraits('es', traits.trait)
   , theLabyrinthsOfLunacy: theLabyrinthsOfLunacyLog
-  , ...homebrewMessages('es', traits.trait)
   }

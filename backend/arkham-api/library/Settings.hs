@@ -91,10 +91,24 @@ data AppSettings = AppSettings
     , appMailtrapApiToken :: Token
     , appBugsnagApiKey :: Text
     , appAssetHost :: Maybe Text
+    , appDiscordInviteUrl :: Maybe Text
+    {- ^ The community Discord invite, handed to the client by
+    'Base.Api.Handler.Settings.getApiV1SiteSettingsR'. A deployment's own link
+    rather than anything about the game, so it is configuration and not a
+    constant in the source: unset -- which is the default, and what every
+    developer and the offline package get -- and the client simply leaves the
+    panel out.
+    -}
     , appCustomCardArtDir :: Maybe FilePath
     -- ^ Where to put custom card art. In development it goes in the frontend's
     -- public directory so it is served locally and never reaches the shared
     -- assets bucket; unset (the default outside development) means S3.
+    , appReportImageDir :: Maybe FilePath
+    -- ^ Where images attached to a tracker report go. The same arrangement as
+    -- 'appCustomCardArtDir' and for the same reason: in development they are
+    -- written into the frontend's public directory, so a screenshot dropped on
+    -- a reply while testing never reaches the shared assets bucket. Unset
+    -- outside development means S3.
     , appArkhamBuildApiBase :: Text
     -- ^ arkham.build's API origin, @https://api.arkham.build@.
     , appArkhamBuildClientId :: Maybe Text
@@ -211,12 +225,23 @@ instance FromJSON AppSettings where
         appMailtrapApiToken <- o .: "mailtrap-api-token"
         appBugsnagApiKey <- o .: "bugsnag-api-token"
         appAssetHost <- o .:? "asset-host"
+        mDiscordInviteUrl <- o .:? "discord-invite-url"
+        -- An unset env var arrives as "" rather than as absent, and an empty
+        -- invite is no invite.
+        let appDiscordInviteUrl = case mDiscordInviteUrl of
+                Just "" -> Nothing
+                other -> other
         mArtDir <- o .:? "custom-card-art-dir"
         let appCustomCardArtDir = case mArtDir of
                 Just "" -> Nothing
                 Just dir -> Just dir
                 -- Relative to the api package, which is where it is run from.
                 Nothing -> if dev then Just "../../frontend/public/img/custom" else Nothing
+        mReportImageDir <- o .:? "report-image-dir"
+        let appReportImageDir = case mReportImageDir of
+                Just "" -> Nothing
+                Just dir -> Just dir
+                Nothing -> if dev then Just "../../frontend/public/img/reports" else Nothing
         appArkhamBuildApiBase <- o .:? "arkham-build-api-base" .!= "https://api.arkham.build"
         appArkhamBuildClientId <- nonEmpty' <$> o .:? "arkham-build-client-id"
         appArkhamBuildClientSecret <- nonEmpty' <$> o .:? "arkham-build-client-secret"
