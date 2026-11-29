@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import { useI18n } from 'vue-i18n'
 import { scenarioSetIcon } from '@/arkham/helpers'
+import { localizedScenarioName } from '@/arkham/scenarioNames'
 
 /* One selectable side story. Shared by the Add Side Scenario list and by the
  * continue screen, which promotes any side story a campaign overlay is
@@ -20,7 +21,7 @@ defineProps<{
 
 defineEmits<{ (e: 'select', sideStoryId: string): void }>()
 
-const { t } = useI18n()
+const { t, te } = useI18n()
 </script>
 
 <template>
@@ -29,7 +30,7 @@ const { t } = useI18n()
       <img :src="scenarioSetIcon(sideStory.id)" />
     </div>
     <div class="scenario-info">
-      <h2>{{ sideStory.name }}</h2>
+      <h2>{{ localizedScenarioName(sideStory.id, sideStory.name, t, te) }}</h2>
       <p v-if="sideStory.overlay" class="campaign-overlay-label">
         {{ t('sideStory.variant') }}
       </p>

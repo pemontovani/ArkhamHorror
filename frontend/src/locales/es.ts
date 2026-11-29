@@ -3,6 +3,9 @@ import modifiers from '@/locales/es/modifiers.json'
 import traits from '@/locales/es/traits.json'
 import { homebrewMessages } from '@/locales/homebrew'
 import cardOption from '@/locales/es/cardOption.json'
+import cardSetNames from '@/locales/es/cardSetNames.json'
+import campaignNames from '@/locales/es/campaignNames.json'
+import scenarioNames from '@/locales/es/scenarioNames.json'
 import event from '@/locales/es/event.json'
 import log from '@/locales/es/log.json'
 import cards from '@/locales/es/cards.json'
@@ -33,6 +36,9 @@ import theLabyrinthsOfLunacyLog from '@/locales/es/theLabyrinthsOfLunacy.json'
 export default
   { ...base
   , ...cardOption
+  , ...cardSetNames
+  , campaignNames
+  , scenarioNames
   , ...event
   , ...campaignLog
   , ...gameBoard

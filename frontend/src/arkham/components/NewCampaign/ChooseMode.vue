@@ -10,6 +10,9 @@ import { imgsrc, campaignBox, scenarioBox } from '@/arkham/helpers'
 const { t, te } = useI18n()
 const dbCards = useDbCardStore()
 const campaignTitle = (campaign: Campaign) => te(`campaignNames.${campaign.id}`) ? t(`campaignNames.${campaign.id}`) : campaign.name
+/* The box art has its English title painted on it, so a language that names the
+ * campaigns writes that name under each box. */
+const captioned = computed(() => te('campaignNames.01'))
 function requirementsFor(scenario: Scenario): string[] {
   const translated = deckRequirementDescriptions(scenario.id, undefined, t)
   if (scenario.requiredInvestigator) translated.shift()
@@ -205,6 +208,7 @@ function selectGameMode(mode: 'Campaign' | 'SideStory') {
             @click="selectedScenario = s.id; emits('go')"
           />
         </div>
+        <span v-if="captioned" class="box-caption">{{ localizedScenarioName(s.id, s.name, t, te) }}</span>
         <span v-if="s.requiredInvestigator" class="requires-investigator">
           {{ $t('create.requiresInvestigator', { name: dbCards.getCardName(s.requiredInvestigator, 'investigator') }) }}
         </span>
@@ -247,6 +251,8 @@ function selectGameMode(mode: 'Campaign' | 'SideStory') {
               {{ campaignTitle(c) }}
             </button>
           </div>
+          <!-- A box with no art already shows the name on its placeholder. -->
+          <span v-if="captioned && !(c.homebrew && missingBoxArt[c.id])" class="box-caption">{{ campaignTitle(c) }}</span>
           <span v-if="c.designer" class="designer-credit">
             {{ $t('create.designedBy', { name: c.designer }) }}
           </span>
@@ -257,6 +263,15 @@ function selectGameMode(mode: 'Campaign' | 'SideStory') {
 </template>
 
 <style lang="css" scoped>
+.box-caption {
+  display: block;
+  margin-top: 6px;
+  color: var(--title);
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+}
+
 input[type='radio'] {
   display: none;
 }

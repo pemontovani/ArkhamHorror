@@ -9,7 +9,7 @@ import { getGameLocalStorageItem } from '@/arkham/localStorage'
 import type { Game } from '@/arkham/types/Game'
 import InvestigatorRow from '@/arkham/components/InvestigatorRow.vue'
 import LogIcons from '@/arkham/components/LogIcons.vue'
-import { localizedScenarioName } from '@/arkham/scenarioNames'
+import { localizedCampaignName, localizedScenarioName } from '@/arkham/scenarioNames'
 
 const { t, te } = useI18n()
 
@@ -18,6 +18,9 @@ const props = defineProps<{
   game: Game
   playerId: string | null
 }>()
+const campaignTitle = computed(() => props.game.campaign
+  ? localizedCampaignName(props.game.campaign.id, props.game.campaign.name, t, te)
+  : null)
 const scenarioTitle = computed(() => props.game.scenario
   ? localizedScenarioName(props.game.scenario.id, props.game.scenario.name.title, t, te)
   : null)
@@ -131,7 +134,7 @@ async function takeSeat() {
       <div class="next-scenario-info">
         <div class="scenario-info">
           <h3>{{ game.scenario ? $t('lobby.scenario') : game.campaign ? $t('lobby.campaign') : $t('lobby.multiplayer') }}</h3>
-          <h2>{{ scenarioTitle ?? game.campaign?.name ?? $t('lobby.waitingForPlayers') }}</h2>
+          <h2>{{ scenarioTitle ?? campaignTitle ?? $t('lobby.waitingForPlayers') }}</h2>
         </div>
         <div class="invite-section">
           <p class="invite-label">{{ $t('lobby.inviteOthers') }}</p>

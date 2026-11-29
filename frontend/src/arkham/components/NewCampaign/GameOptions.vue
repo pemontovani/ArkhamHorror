@@ -16,7 +16,7 @@ import api from '@/api'
 import { narrativeBlurb, narrativeHost, narrativesFor, narrativeTitle, type NarrativeEntry } from '@/arkham/composables/useNarrative'
 import { filterDisplayable, type DisplayRuleOptions } from '@/arkham/displayRules'
 import { campaignIdToI18n } from '@/arkham/types/Scenario'
-import { localizedScenarioName } from '@/arkham/scenarioNames'
+import { localizedCampaignName, localizedScenarioName } from '@/arkham/scenarioNames'
 import { deckRequirementDescriptions } from '@/arkham/deckRestrictions'
 import { useI18n } from 'vue-i18n'
 
@@ -182,7 +182,7 @@ const selectionSummary = computed(() => {
     return {
       kind: 'Campaign' as const,
       id: props.chosenCampaignId,
-      title: props.campaign?.name ?? ''
+      title: localizedCampaignName(props.chosenCampaignId, props.campaign?.name ?? '', t, te)
     }
   }
 

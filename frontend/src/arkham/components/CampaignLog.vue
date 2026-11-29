@@ -39,6 +39,7 @@ import CampaignLogAchievements from '@/arkham/components/CampaignLogAchievements
 import CampaignLogAbout from '@/arkham/components/CampaignLogAbout.vue'
 import CampaignLogAdditionalSection from '@/arkham/components/CampaignLogAdditionalSection.vue'
 import campaignJSON from '@/arkham/data/campaigns.json'
+import { localizedGameName } from '@/arkham/scenarioNames'
 import { homebrewCampaigns, homebrewCampaignScope, homebrewStandaloneScenarios } from '@/arkham/homebrewData'
 import { useI18n } from 'vue-i18n'
 import { useDbCardStore } from '@/stores/dbCards'
@@ -61,6 +62,8 @@ const props = defineProps<Props>()
 const emit = defineEmits<{ refresh: [] }>()
 const store = useDbCardStore()
 const { t, te, tm, locale } = useI18n()
+// A game still carrying its default English name is shown in the viewer's language.
+const gameTitle = computed(() => localizedGameName(props.game, [...campaignJSON, ...homebrewCampaigns], t, te))
 
 type LogTab = 'log' | 'investigators' | 'rules' | 'achievements' | 'about' | `additional:${number}`
 const activeTab = ref<LogTab>('log')
@@ -1043,7 +1046,7 @@ onUnmounted(() => {
       <div class="campaign-log column">
         <div class="campaign-log-header">
           <slot name="header-leading" />
-          <h1>{{ game.name }}</h1>
+          <h1>{{ gameTitle }}</h1>
         </div>
 
         <div v-if="logTitles.length > 1" class="options campaign-side-options">
