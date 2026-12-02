@@ -11,6 +11,8 @@ import CommunityPanel from '@/components/CommunityPanel.vue';
 import ThirdEditionPanel from '@/components/ThirdEditionPanel.vue';
 import { useReportsStore } from '@/stores/reports';
 import { useSiteSettingsStore } from '@/stores/site_settings';
+import { useUserStore } from '@/stores/user';
+import { storeToRefs } from 'pinia';
 import KeyArt from '@/components/KeyArt.vue';
 import logo from '@/assets/art/logo.webp';
 
@@ -34,6 +36,7 @@ const reports = useReportsStore()
  * edition link, which is additionally only drawn for a signed-in player, since
  * signing in is what makes following it worthwhile -- see ThirdEditionPanel. */
 const siteSettings = useSiteSettingsStore()
+const { currentUser } = storeToRefs(useUserStore())
 
 /* Whether the right-hand column exists at all: with nothing to put in it the
  * main column takes the whole width back rather than leaving an empty gutter. */

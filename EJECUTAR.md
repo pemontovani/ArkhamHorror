@@ -186,9 +186,117 @@ Abrir http://localhost:3000. Ver también [docs/install/docker-windows.md](docs/
 
 **Paquete autocontenido sin Docker:** ver [docs/install/prebuilt.md](docs/install/prebuilt.md) (en Windows usa WSL por debajo).
 
-### 4.2 Usar tus cambios (traducciones, frontend) en la imagen
+### 4.2 Actualizar tu imagen local sin compilar Haskell (la forma habitual)
 
-La imagen oficial no incluye tus cambios. Para usar los tuyos hay que **construir tu propia imagen**:
+La imagen `arkham-local:offline` que usa [docker-compose.local-assets.yml](docker-compose.local-assets.yml) se arma en dos capas, con [Dockerfile.frontend](Dockerfile.frontend):
+
+| Capa | Qué contiene | De dónde sale |
+|---|---|---|
+| `arkham-local:base` | API (Haskell), nginx y motor de reglas, **ya compilados** | Copia de la imagen oficial `halogenandtoast/arkham-horror:latest` |
+| `arkham-local:offline` | La base **más tu frontend** (`frontend/` y `frontend-3ed/`) compilado desde este repositorio | Se construye en tu PC |
+
+Consecuencias importantes:
+
+- **Un `git merge` con `upstream` no cambia lo que corre en Docker.** Trae código fuente; la imagen es una foto fija.
+- **El frontend se actualiza reconstruyendo la imagen** (caso 1).
+- **El backend solo se actualiza bajando una imagen oficial más reciente** y volviendo a construir encima (caso 2). Tus cambios en `backend/` **no** se usan en este modo: para eso hace falta compilar Haskell (4.3).
+- Si el frontend mezclado usa endpoints que tu backend viejo no tiene (por ejemplo las pantallas de reportes), dan error o salen vacías hasta que hagas el caso 2.
+
+**Requisito:** Docker Desktop corriendo y `config/postgres_password.txt` creado (sección 2). Los comandos se ejecutan en la carpeta del repositorio. Primero define esta variable (una vez por ventana de PowerShell):
+
+```powershell
+cd C:\Proyectos\ArkhamHorrorAPP\ArkhamHorror
+$C = "-f","docker-compose.yml","-f","docker-compose.local-assets.yml"
+```
+
+**Preparación de la primera vez** (solo si aún no existe `arkham-local:base`; comprueba con `docker images arkham-local`):
+
+```powershell
+docker compose pull web
+docker tag halogenandtoast/arkham-horror:latest arkham-local:base
+```
+
+#### Caso 1: actualizar solo el frontend (traducciones, interfaz)
+
+Úsalo cuando cambies archivos de `frontend/` o `frontend-3ed/`, o tras traer cambios de `upstream` que solo toquen el frontend.
+
+```powershell
+# 1. Guardar la versión que funciona, por si algo sale mal
+docker tag arkham-local:offline arkham-local:anterior
+
+# 2. Construir la imagen con tus cambios (compila el frontend; tarda unos minutos)
+docker compose $C build web
+
+# 3. Reiniciar con la imagen nueva
+docker compose $C up -d
+```
+
+Abrir http://localhost:3000. Si no ves los cambios, recarga sin caché (`Ctrl+F5`).
+
+**Cómo asegurar que Docker siempre use tu frontend local compilado.** El override `docker-compose.local-assets.yml` es lo que hace que `web` use `arkham-local:offline` (tu frontend) en vez de la imagen oficial. Si lanzas `docker compose up -d` **sin** él, `web` vuelve a `halogenandtoast/arkham-horror:latest` y desaparecen tus cambios. Para no depender de recordar el `-f`, deja los dos archivos fijos en un `.env` en la raíz del repositorio (Compose lo lee solo):
+
+```
+COMPOSE_PATH_SEPARATOR=;
+COMPOSE_FILE=docker-compose.yml;docker-compose.local-assets.yml
+```
+
+Con eso, `docker compose build web` y `docker compose up -d` (sin `-f` ni `$C`) usan siempre tu frontend. Si lo haces, no uses `docker compose pull web`: en el caso 2 hay que quitar `COMPOSE_FILE` para ese paso (ver abajo).
+Después de **cada cambio** en `frontend/` o `frontend-3ed/` hay que repetir los pasos 2 y 3: la imagen es una foto fija y no se actualiza sola.
+
+#### Caso 2: actualizar también el backend (novedades de `upstream`)
+
+Úsalo después de traer cambios de `upstream` que toquen `backend/` o `migrations/`. No compila Haskell: baja la imagen oficial más reciente y le vuelve a poner tu frontend encima.
+
+```powershell
+# 0. Copia de seguridad de la base de datos (recomendado)
+docker compose exec -T db pg_dump -U arkham_pg_user arkham-horror-backend > backup.sql
+
+# 1. Guardar la versión que funciona
+docker tag arkham-local:offline arkham-local:anterior
+
+# 2. Bajar el backend más reciente.
+#    SIN "$C": con el override, el servicio web apuntaría a arkham-local:offline,
+#    que no existe en internet, y el pull fallaría.
+docker compose pull web
+
+# 3. Hacer de esa imagen la nueva base
+docker tag halogenandtoast/arkham-horror:latest arkham-local:base
+
+# 4. Reconstruir tu frontend sobre la base nueva
+docker compose $C build web
+
+# 5. Reiniciar. El servicio migrate aplica las migraciones nuevas de la base de datos.
+docker compose $C up -d
+```
+
+Comprobar: `docker compose $C ps` (todos en *running*; `migrate` termina solo) y `docker compose $C logs web`.
+
+Notas:
+
+- La imagen oficial `latest` puede ir un poco por delante o por detrás de tu `upstream/main`. Si ves errores de API que no tienen que ver con tus cambios, es ese desfase.
+- Las migraciones nuevas se aplican al arrancar y **no se revierten solas**. Por eso la copia de seguridad del paso 0.
+- La copia de seguridad `backup.sql` puede contener cuentas y partidas: no la subas a GitHub.
+
+#### Volver a la versión anterior
+
+```powershell
+docker tag arkham-local:anterior arkham-local:offline
+docker compose $C up -d
+```
+
+Si ya se aplicaron migraciones nuevas y el backend viejo falla con ellas, restaura la copia de seguridad (sección 2).
+
+#### Limpiar imágenes viejas (opcional)
+
+Cada reconstrucción deja imágenes sin etiqueta que ocupan disco:
+
+```powershell
+docker image prune
+```
+
+### 4.3 Construir todo desde tu código, incluido el backend (lento)
+
+Solo si **modificaste `backend/`** y necesitas que esos cambios corran en Docker. Para uso normal, usa 4.2.
 
 ```powershell
 docker compose build web
@@ -199,7 +307,7 @@ Esto compila **también el backend en Haskell**, lo que tarda mucho y necesita v
 - En `docker-compose.yml` el servicio `web` usa `image: "halogenandtoast/arkham-horror:latest"`. Cámbialo por un nombre propio (por ejemplo `tuusuario/arkham-horror:local`); si no, un `docker compose pull` pisa tu imagen con la del proyecto original.
 - Argumentos de construcción útiles ([Dockerfile](Dockerfile)): `ASSET_HOST` (de dónde salen las imágenes) y `AUTH_COOKIE_DOMAIN` (dominio de la cookie de sesión; vacío para uso local).
 
-### 4.3 Producción pública (un servidor en internet)
+### 4.4 Producción pública (un servidor en internet)
 
 Antes de exponer nada a internet, revisa esta lista:
 
