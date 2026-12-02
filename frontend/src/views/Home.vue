@@ -8,6 +8,7 @@ import GameRow from '@/arkham/components/GameRow.vue';
 import AnnouncementFeed from '@/arkham/components/AnnouncementFeed.vue';
 import MyReportsPanel from '@/components/MyReportsPanel.vue';
 import CommunityPanel from '@/components/CommunityPanel.vue';
+import ThirdEditionPanel from '@/components/ThirdEditionPanel.vue';
 import { useReportsStore } from '@/stores/reports';
 import { useSiteSettingsStore } from '@/stores/site_settings';
 import KeyArt from '@/components/KeyArt.vue';
@@ -29,13 +30,18 @@ fetchNotifications().then((result) => notifications.value = result)
 const reports = useReportsStore()
 
 /* The Discord invite is a deployment setting, so whether there is a Community
- * panel to draw is one too -- see CommunityPanel. */
+ * panel to draw is one too -- see CommunityPanel. The same goes for the third
+ * edition link, which is additionally only drawn for a signed-in player, since
+ * signing in is what makes following it worthwhile -- see ThirdEditionPanel. */
 const siteSettings = useSiteSettingsStore()
 
 /* Whether the right-hand column exists at all: with nothing to put in it the
  * main column takes the whole width back rather than leaving an empty gutter. */
 const hasFeed = computed(() =>
-  notifications.value.length > 0 || reports.live.length > 0 || !!siteSettings.discordInviteUrl
+  notifications.value.length > 0
+  || reports.live.length > 0
+  || !!siteSettings.discordInviteUrl
+  || !!(currentUser.value && siteSettings.thirdEditionUrl)
 )
 
 /* The server lists games by last activity, so the first one still in play is the
@@ -84,6 +90,7 @@ const shortcuts = computed(() => [
         <AnnouncementFeed v-if="notifications.length > 0" :notifications="notifications" />
         <MyReportsPanel v-if="reports.live.length > 0" :reports="reports.live" />
         <CommunityPanel />
+        <ThirdEditionPanel />
       </aside>
 
       <div class="home-main">

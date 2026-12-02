@@ -1113,7 +1113,11 @@
     "noFinishedGames": "No finished games.",
     "noGamesForOutcome": "No finished games with that outcome.",
     "watchGames": "Watch",
-    "watchGamesAvailable": "{count} live game open to spectators | {count} live games open to spectators"
+    "watchGamesAvailable": "{count} live game open to spectators | {count} live games open to spectators",
+    "thirdEdition": {
+      "title": "Third Edition",
+      "visit": "Play Third Edition"
+    }
   },
   "watch": {
     "title": "Games to Watch",
@@ -1181,6 +1185,7 @@
     "toggleSidebar": "Toggle sidebar",
     "dashboard": "Dashboard",
     "board": "Board",
+    "board3ed": "3e Board",
     "rooms": "Rooms",
     "archives": "Archives",
     "users": "Users",
@@ -1223,7 +1228,9 @@
     "outcomeUncertain": "The Campaign Guide prints this ending as \u201cThe investigators win the campaign\u2026?\u201d and does not say more.",
     "watch": "Watch",
     "inactive": "Inactive",
-    "inactiveTooltip": "Nobody has taken an action in this game for at least five minutes."
+    "inactiveTooltip": "Nobody has taken an action in this game for at least five minutes.",
+    "theDreamQuest": "The Dream-Quest",
+    "theWebOfDreams": "The Web of Dreams"
   },
   "replay": {
     "restart": "Restart",
@@ -2411,6 +2418,7 @@
       "gone": "Game",
       "goneBody": "This game no longer exists.",
       "open": "Open the game",
+      "openTable": "Open the table",
       "export": "Download the export"
     },
     "log": {
@@ -2431,15 +2439,44 @@
       "delete": "Delete this report",
       "confirmDelete": "Delete report #{number} outright? Declining it keeps the answer where the reporter can read it."
     },
+    "product": {
+      "lcg": "Card Game",
+      "3ed": "3e"
+    },
     "board": {
       "title": "Board",
       "bugs": "Bugs",
       "features": "Features",
+      "products": {
+        "label": "Which game's board",
+        "lcg": "Card Game",
+        "3ed": "Third Edition"
+      },
       "cardMenu": "What to do with this report",
+      "sort": {
+        "label": "Sort",
+        "oldest": "Oldest first",
+        "newest": "Newest first",
+        "recent": "Latest activity",
+        "manual": "Board order"
+      },
       "scrollLeft": "Earlier columns",
       "scrollRight": "Later columns",
       "showClosed": "Show finished columns",
       "moveTo": "Move to",
+      "selection": {
+        "count": "{n} card selected | {n} cards selected",
+        "column": "Select everything in this column",
+        "clear": "Clear selection",
+        "delete": "Delete",
+        "confirmDelete": "Delete {n} report? Nothing about it is kept. | Delete {n} reports? Nothing about them is kept."
+      },
+      "awaiting": {
+        "set": "Waiting on a reply",
+        "clear": "Not waiting any more",
+        "waiting": "Waiting on a reply",
+        "answered": "They replied"
+      },
       "emptyColumn": "Nothing here.",
       "markDeployed": "Deployed",
       "markDeployedLong": "Move every report in this column to Done",

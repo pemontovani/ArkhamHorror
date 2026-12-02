@@ -15,6 +15,7 @@
     "shortcutsTitle": "Keyboard Shortcuts",
     "shortcutSkipTriggers": "(space) Skip Triggers",
     "shortcutUndo": "Undo",
+    "shortcutRedo": "Redo the last undo",
     "shortcutToggleDebug": "Toggle Debug",
     "shortcutShowOrHideShortcuts": "Show/Hide Shortcuts",
     "shortcutDraw": "Draw from deck / encounter deck",
@@ -140,6 +141,7 @@
     "debugExportFull": "Debug Export (Full)",
 
     "undo": "Undo",
+    "redo": "Redo",
     "restartScenario": "Restart Scenario",
 
     "fileABug": "File A Bug",
